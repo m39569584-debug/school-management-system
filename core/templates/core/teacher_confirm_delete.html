@@ -1,0 +1,13 @@
+{% extends "core/base.html" %}
+{% block title %}Delete{% endblock %}
+{% block content %}
+<h1>Delete Teacher</h1>
+<div class="box">
+  <p>Are you sure you want to delete <strong>{{ teacher.name }}</strong> ({{ teacher.subject }})?</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn red" type="submit">Yes, Delete</button>
+    <a href="{% url 'teacher_list' %}" style="color:#f3effb; margin-left:12px;">No, Go Back</a>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "core/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<style>
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin: 20px 0; }
+  .barrow { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 14px; }
+  .barrow .lbl { width: 70px; }
+  .bar { flex: 1; background: #120d1f; border-radius: 8px; height: 16px; overflow: hidden; }
+  .bar span { display: block; height: 100%; background: #a78bfa; }
+  .bar span.blue { background: #60a5fa; }
+  .barrow .val { width: 50px; text-align: right; }
+  .num.red { color: #f87171; }
+  .muted { color: #b4a7d6; font-size: 14px; }
+</style>
+
+<h1>Dashboard</h1>
+<p class="muted">Today's date: {{ today }}</p>
+
+<div class="cards">
+  <div class="card"><div class="num">{{ total_students }}</div>Total Students</div>
+  <div class="card"><div class="num">{{ total_teachers }}</div>Total Teachers</div>
+  <div class="card"><div class="num">{{ today_counts.P }}</div>Present Today</div>
+  <div class="card"><div class="num red">{{ today_counts.A }}</div>Absent Today</div>
+  <div class="card"><div class="num">{{ today_counts.L }}</div>On Leave Today</div>
+</div>
+
+{% if not is_teacher %}<div class="cards">
+  <div class="card"><div class="num">{{ fee_total }}</div>Total Fees</div>
+  <div class="card"><div class="num">{{ fee_paid }}</div>Fees Collected</div>
+  <div class="card"><div class="num red">{{ fee_balance }}</div>Pending Fees</div>
+</div>{% endif %}
+
+<div class="grid2">
+  <div class="card">
+    <h2>Last 7 Days Attendance (%)</h2>
+    {% for d in week %}
+    <div class="barrow">
+      <span class="lbl">{{ d.label }}</span>
+      <div class="bar"><span style="width: {{ d.percent }}%"></span></div>
+      <span class="val">{% if d.total %}{{ d.percent }}%{% else %}-{% endif %}</span>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="card">
+    <h2>Students by Class</h2>
+    {% for c in class_rows %}
+    <div class="barrow">
+      <span class="lbl">{{ c.student_class }}</span>
+      <div class="bar"><span class="blue" style="width: {{ c.percent }}%"></span></div>
+      <span class="val">{{ c.n }}</span>
+    </div>
+    {% empty %}
+    <p class="muted">No students yet.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="grid2">
+  <div>
+    <h2>New Students</h2>
+    <table>
+      <tr><th>Name</th><th>Roll No</th><th>Class</th></tr>
+      {% for s in latest_students %}
+      <tr><td>{{ s.name }}</td><td>{{ s.roll_no }}</td><td>{{ s.student_class }}</td></tr>
+      {% empty %}
+      <tr><td colspan="3">No students yet.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+{% if not is_teacher %}  <div>
+    <h2>Recent Fees</h2>
+    <table>
+      <tr><th>Student</th><th>Fee</th><th>Balance</th><th>Status</th></tr>
+      {% for f in recent_fees %}
+      <tr><td>{{ f.student.name }}</td><td>{{ f.title }}</td><td>{{ f.balance }}</td><td>{{ f.status }}</td></tr>
+      {% empty %}
+      <tr><td colspan="4">No fees yet.</td></tr>
+      {% endfor %}
+    </table>
+  </div>{% endif %}
+</div>
+{% endblock %}

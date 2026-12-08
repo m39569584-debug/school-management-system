@@ -1,0 +1,67 @@
+{% extends "core/base.html" %}
+{% block title %}{{ student.name }}{% endblock %}
+{% block content %}
+<style>
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin: 20px 0; }
+  .num.red { color: #f87171; }
+  .muted { color: #b4a7d6; font-size: 14px; }
+</style>
+
+<h1>{{ student.name }}</h1>
+<p class="muted">
+  Roll No: {{ student.roll_no }} &nbsp;|&nbsp; Class: {{ student.student_class }}
+  {% if student.phone %}&nbsp;|&nbsp; Phone: {{ student.phone }}{% endif %}
+</p>
+{% if student.address %}<p class="muted">Address: {{ student.address }}</p>{% endif %}
+<p>
+  {% if not is_teacher %}<a class="btn small" href="{% url 'student_edit' student.pk %}">Edit</a>{% endif %}
+  <a class="btn small" href="{% url 'student_list' %}">Back to Students</a>
+</p>
+
+<h2>Attendance</h2>
+<div class="cards">
+  <div class="card"><div class="num">{{ percent }}%</div>Overall Attendance</div>
+  <div class="card"><div class="num">{{ present }}</div>Present</div>
+  <div class="card"><div class="num red">{{ absent }}</div>Absent</div>
+  <div class="card"><div class="num">{{ leave }}</div>Leave</div>
+</div>
+
+{% if not is_teacher %}<h2>Fees</h2>
+<div class="cards">
+  <div class="card"><div class="num">{{ fee_total }}</div>Total Amount</div>
+  <div class="card"><div class="num">{{ fee_paid }}</div>Collected</div>
+  <div class="card"><div class="num red">{{ fee_balance }}</div>Balance</div>
+</div>{% endif %}
+
+<div class="grid2">
+  <div>
+    <h2>Last 10 Attendance Records</h2>
+    <table>
+      <tr><th>Date</th><th>Status</th></tr>
+      {% for a in recent_att %}
+      <tr><td>{{ a.date }}</td><td>{{ a.get_status_display }}</td></tr>
+      {% empty %}
+      <tr><td colspan="2">No attendance marked yet.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+{% if not is_teacher %}  <div>
+    <h2>Fee Details</h2>
+    <table>
+      <tr><th>Fee</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th></th></tr>
+      {% for f in fees %}
+      <tr>
+        <td>{{ f.title }}</td>
+        <td>{{ f.amount }}</td>
+        <td>{{ f.paid }}</td>
+        <td>{{ f.balance }}</td>
+        <td>{{ f.status }}</td>
+        <td><a class="btn small" href="{% url 'fee_receipt' f.pk %}">Receipt</a></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6">No fees yet.</td></tr>
+      {% endfor %}
+    </table>
+  </div>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "core/base.html" %}
+{% block title %}Mark Attendance{% endblock %}
+{% block content %}
+<h1>Mark Attendance</h1>
+<form class="search" method="get">
+  <select name="student_class" style="padding:10px;border-radius:8px;border:1px solid #3b2a5e;background:#120d1f;color:#f3effb;">
+    <option value="">-- Select Class --</option>
+    {% for c in classes %}
+    <option value="{{ c }}" {% if c == selected_class %}selected{% endif %}>{{ c }}</option>
+    {% endfor %}
+  </select>
+  <input type="date" name="date" value="{{ date_str }}">
+  <button class="btn" type="submit">Show</button>
+</form>
+
+{% if selected_class %}
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="student_class" value="{{ selected_class }}">
+  <input type="hidden" name="date" value="{{ date_str }}">
+  <table>
+    <tr><th>Roll No</th><th>Name</th><th>Present</th><th>Absent</th><th>Leave</th></tr>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r.student.roll_no }}</td>
+      <td>{{ r.student.name }}</td>
+      <td><input type="radio" style="width:auto" name="status_{{ r.student.pk }}" value="P" {% if r.status == "P" %}checked{% endif %}></td>
+      <td><input type="radio" style="width:auto" name="status_{{ r.student.pk }}" value="A" {% if r.status == "A" %}checked{% endif %}></td>
+      <td><input type="radio" style="width:auto" name="status_{{ r.student.pk }}" value="L" {% if r.status == "L" %}checked{% endif %}></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">No students in this class.</td></tr>
+    {% endfor %}
+  </table>
+  {% if rows %}
+  <p><button class="btn" type="submit">Save Attendance</button></p>
+  {% endif %}
+</form>
+{% endif %}
+{% endblock %}

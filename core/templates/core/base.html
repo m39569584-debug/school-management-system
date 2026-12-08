@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}School System{% endblock %}</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, sans-serif; background: #120d1f; color: #f3effb; }
+  nav { display: flex; align-items: center; gap: 18px; padding: 14px 28px; background: #221838; border-bottom: 1px solid #3b2a5e; }
+  nav .brand { font-weight: 700; color: #a78bfa; font-size: 18px; margin-right: auto; }
+  nav a { color: #f3effb; text-decoration: none; }
+  nav a:hover { color: #a78bfa; }
+  nav button { background: none; border: 1px solid #3b2a5e; color: #f3effb; padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+  .container { max-width: 1000px; margin: 28px auto; padding: 0 20px; }
+  h1 { color: #a78bfa; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin: 20px 0; }
+  .card { background: #221838; border: 1px solid #3b2a5e; border-radius: 14px; padding: 20px; }
+  .card .num { font-size: 36px; font-weight: 700; color: #a78bfa; }
+  table { width: 100%; border-collapse: collapse; background: #221838; border-radius: 12px; overflow: hidden; }
+  th, td { padding: 12px; text-align: left; border-bottom: 1px solid #3b2a5e; }
+  th { background: #2d2149; color: #a78bfa; }
+  .btn { display: inline-block; background: #a78bfa; color: #1b1036; padding: 9px 16px; border-radius: 8px; text-decoration: none; font-weight: 600; border: none; cursor: pointer; }
+  .btn.red { background: #f87171; }
+  .btn.small { padding: 5px 10px; font-size: 13px; }
+  input, textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #3b2a5e; background: #120d1f; color: #f3effb; }
+  .search { display: flex; gap: 10px; margin: 16px 0; }
+  .box { background: #221838; border: 1px solid #3b2a5e; border-radius: 14px; padding: 24px; max-width: 500px; }
+  .errorlist { color: #f87171; list-style: none; padding: 0; margin: 4px 0; }
+  p { line-height: 1.6; }
+
+  /* polish */
+  body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; background: linear-gradient(160deg, #120d1f 0%, #1a1230 100%); min-height: 100vh; }
+  nav { position: sticky; top: 0; z-index: 10; box-shadow: 0 4px 16px rgba(0,0,0,0.35); flex-wrap: wrap; }
+  nav a { padding: 4px 2px; border-bottom: 2px solid transparent; transition: 0.2s; }
+  nav a:hover { border-bottom-color: #a78bfa; }
+  .card { transition: transform 0.2s, box-shadow 0.2s; }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 10px 24px rgba(0,0,0,0.35); }
+  table { box-shadow: 0 6px 18px rgba(0,0,0,0.25); }
+  tr:hover td { background: #2d2149; }
+  .btn { transition: 0.2s; }
+  .btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  input:focus, textarea:focus, select:focus { outline: 2px solid #a78bfa; border-color: #a78bfa; }
+  h1 { letter-spacing: 0.5px; }
+
+
+/* THEME START */
+body{background:#fff6f4!important;color:#2a1330!important;font-family:'Segoe UI',Tahoma,Arial,sans-serif}
+nav{background:linear-gradient(90deg,#3d0f55,#9d2f84,#ef5b6a)!important;border-bottom:none!important;padding:12px 28px!important;gap:8px!important;box-shadow:0 6px 20px rgba(61,15,85,.35)!important}
+nav a.brand{display:flex;align-items:center;gap:12px;margin-right:auto;color:#ffffff!important;padding:0!important;border-radius:0!important;background:none!important}
+.logo{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:28px}
+.brandtext{display:flex;flex-direction:column;line-height:1.1;font-size:23px;font-weight:800;letter-spacing:.3px}
+.brandtext small{font-size:10px;font-weight:700;opacity:.9;letter-spacing:2px;text-transform:uppercase;margin-top:4px}
+nav a:not(.brand){color:#ffffff!important;padding:8px 14px!important;border-radius:999px!important;border-bottom:none!important;font-weight:600;font-size:14px;transition:.2s}
+nav a:not(.brand):hover{background:rgba(255,255,255,.22)!important}
+nav a.active{background:#ffffff!important;color:#9d2f84!important}
+nav button{background:rgba(255,255,255,.2)!important;border:1px solid #ffffff!important;color:#ffffff!important;border-radius:999px!important;padding:8px 16px!important;font-weight:600;cursor:pointer}
+nav button:hover{background:#ffffff!important;color:#9d2f84!important}
+h1,h2{color:#9d2f84!important}
+.card,.box{background:#ffffff!important;border:1px solid #f4d9e2!important;box-shadow:0 4px 14px rgba(157,47,132,.08)}
+.card:hover{box-shadow:0 12px 26px rgba(157,47,132,.18)!important}
+.card .num{color:#9d2f84!important}
+.card .num.red,.num.red{color:#e11d48!important}
+.muted{color:#8a6a85!important}
+table{background:#ffffff!important;box-shadow:0 4px 14px rgba(157,47,132,.08)!important}
+th{background:#fde8ef!important;color:#9d2f84!important}
+th,td{border-bottom:1px solid #f4d9e2!important}
+tr:hover td{background:#fff0f4!important}
+.btn{background:linear-gradient(90deg,#9d2f84,#ef5b6a)!important;color:#ffffff!important;border-radius:10px!important}
+.btn.red{background:#e11d48!important;color:#ffffff!important}
+input:not([type=radio]):not([type=checkbox]),textarea,select{background:#ffffff!important;color:#2a1330!important;border:1px solid #f4d9e2!important;border-radius:10px!important}
+input:focus,textarea:focus,select:focus{outline:2px solid #9d2f84!important}
+.bar{background:#f8e3ea!important}
+.bar span{background:linear-gradient(90deg,#9d2f84,#ef5b6a)!important}
+.bar span.blue{background:#ef5b6a!important}
+a[style*="margin-left"]{color:#9d2f84!important}
+.errorlist{color:#e11d48}
+/* THEME END */
+
+</style>
+</head>
+<body>
+{% if user.is_authenticated %}
+<nav>
+  <span class="brand">&#127891; School System</span>
+  <a href="{% url 'dashboard' %}">&#128202; Dashboard</a>
+  <a href="{% url 'student_list' %}">&#128101; Students</a>
+  {% if not is_teacher %}<a href="{% url 'teacher_list' %}">&#128214; Teachers</a>{% endif %}
+  <a href="{% url 'attendance_mark' %}">&#9989; Attendance</a>
+  <a href="{% url 'attendance_report' %}">&#128196; Report</a>
+  {% if not is_teacher %}<a href="{% url 'fee_list' %}">&#128176; Fees</a>{% endif %}
+  {% if not is_teacher %}<a href="{% url 'admin:index' %}">&#9881; Admin</a>{% endif %}
+  <form method="post" action="{% url 'logout' %}" style="margin:0">
+    {% csrf_token %}
+    <button type="submit">Logout</button>
+  </form>
+</nav>
+{% endif %}
+<div class="container">
+{% block content %}{% endblock %}
+</div>
+<script>/* nav-active-script */
+(function(){var p=location.pathname,best=null,len=0;
+document.querySelectorAll('nav a:not(.brand)').forEach(function(a){var h=a.getAttribute('href');
+if(h&&(h===p||(h!=='/'&&p.indexOf(h)===0))&&h.length>len){best=a;len=h.length;}});
+if(best){best.classList.add('active');}})();
+</script>
+</body>
+</html>

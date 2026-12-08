@@ -1,0 +1,41 @@
+{% extends "core/base.html" %}
+{% block title %}Fees{% endblock %}
+{% block content %}
+<h1>Fees</h1>
+<a class="btn" href="{% url 'fee_add' %}">+ New Fee</a>
+<form class="search" method="get">
+  <input type="text" name="q" value="{{ q }}" placeholder="Student name, roll no or fee title">
+  <select name="status" style="padding:10px;border-radius:8px;border:1px solid #3b2a5e;background:#120d1f;color:#f3effb;">
+    <option value="">Sab</option>
+    <option value="Paid" {% if status == "Paid" %}selected{% endif %}>Paid</option>
+    <option value="Partial" {% if status == "Partial" %}selected{% endif %}>Partial</option>
+    <option value="Unpaid" {% if status == "Unpaid" %}selected{% endif %}>Unpaid</option>
+  </select>
+  <button class="btn" type="submit">Search</button>
+</form>
+<div class="cards">
+  <div class="card"><div class="num">{{ total }}</div>Total Amount</div>
+  <div class="card"><div class="num">{{ paid }}</div>Collected</div>
+  <div class="card"><div class="num">{{ balance }}</div>Balance</div>
+</div>
+<table>
+  <tr><th>Student</th><th>Fee</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th>Action</th></tr>
+  {% for f in fees %}
+  <tr>
+    <td>{{ f.student.name }} ({{ f.student.roll_no }})</td>
+    <td>{{ f.title }}</td>
+    <td>{{ f.amount }}</td>
+    <td>{{ f.paid }}</td>
+    <td>{{ f.balance }}</td>
+    <td>{{ f.status }}</td>
+    <td>
+      <a class="btn small" href="{% url 'fee_receipt' f.pk %}">Receipt</a>
+      <a class="btn small" href="{% url 'fee_edit' f.pk %}">Edit</a>
+      <a class="btn small red" href="{% url 'fee_delete' f.pk %}">Delete</a>
+    </td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="7">No fee records found.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}
