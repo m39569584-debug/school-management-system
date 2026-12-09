@@ -6,7 +6,7 @@
 <form class="search" method="get">
   <input type="text" name="q" value="{{ q }}" placeholder="Student name, roll no or fee title">
   <select name="status" style="padding:10px;border-radius:8px;border:1px solid #3b2a5e;background:#120d1f;color:#f3effb;">
-    <option value="">Sab</option>
+    <option value="">All</option>
     <option value="Paid" {% if status == "Paid" %}selected{% endif %}>Paid</option>
     <option value="Partial" {% if status == "Partial" %}selected{% endif %}>Partial</option>
     <option value="Unpaid" {% if status == "Unpaid" %}selected{% endif %}>Unpaid</option>

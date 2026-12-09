@@ -1,3 +1,4 @@
+from .permissions import admin_only
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.shortcuts import render, redirect, get_object_or_404
@@ -25,7 +26,7 @@ def student_list(request):
     return render(request, "core/student_list.html", {"students": students, "q": q})
 
 
-@login_required
+@admin_only
 def student_add(request):
     form = StudentForm(request.POST or None)
     if form.is_valid():
@@ -34,7 +35,7 @@ def student_add(request):
     return render(request, "core/student_form.html", {"form": form, "title": "New Student"})
 
 
-@login_required
+@admin_only
 def student_edit(request, pk):
     student = get_object_or_404(Student, pk=pk)
     form = StudentForm(request.POST or None, instance=student)
@@ -44,7 +45,7 @@ def student_edit(request, pk):
     return render(request, "core/student_form.html", {"form": form, "title": "Edit Student"})
 
 
-@login_required
+@admin_only
 def student_delete(request, pk):
     student = get_object_or_404(Student, pk=pk)
     if request.method == "POST":
@@ -56,7 +57,7 @@ def student_delete(request, pk):
 from .forms import TeacherForm
 
 
-@login_required
+@admin_only
 def teacher_list(request):
     q = request.GET.get("q", "")
     teachers = Teacher.objects.all().order_by("name")
@@ -65,7 +66,7 @@ def teacher_list(request):
     return render(request, "core/teacher_list.html", {"teachers": teachers, "q": q})
 
 
-@login_required
+@admin_only
 def teacher_add(request):
     form = TeacherForm(request.POST or None)
     if form.is_valid():
@@ -74,7 +75,7 @@ def teacher_add(request):
     return render(request, "core/teacher_form.html", {"form": form, "title": "New Teacher"})
 
 
-@login_required
+@admin_only
 def teacher_edit(request, pk):
     teacher = get_object_or_404(Teacher, pk=pk)
     form = TeacherForm(request.POST or None, instance=teacher)
@@ -84,7 +85,7 @@ def teacher_edit(request, pk):
     return render(request, "core/teacher_form.html", {"form": form, "title": "Edit Teacher"})
 
 
-@login_required
+@admin_only
 def teacher_delete(request, pk):
     teacher = get_object_or_404(Teacher, pk=pk)
     if request.method == "POST":
@@ -97,7 +98,7 @@ from .models import Fee
 from .forms import FeeForm
 
 
-@login_required
+@admin_only
 def fee_list(request):
     q = request.GET.get("q", "")
     status = request.GET.get("status", "")
@@ -121,7 +122,7 @@ def fee_list(request):
     })
 
 
-@login_required
+@admin_only
 def fee_add(request):
     form = FeeForm(request.POST or None)
     if form.is_valid():
@@ -130,7 +131,7 @@ def fee_add(request):
     return render(request, "core/fee_form.html", {"form": form, "title": "New Fee"})
 
 
-@login_required
+@admin_only
 def fee_edit(request, pk):
     fee = get_object_or_404(Fee, pk=pk)
     form = FeeForm(request.POST or None, instance=fee)
@@ -140,7 +141,7 @@ def fee_edit(request, pk):
     return render(request, "core/fee_form.html", {"form": form, "title": "Edit Fee"})
 
 
-@login_required
+@admin_only
 def fee_delete(request, pk):
     fee = get_object_or_404(Fee, pk=pk)
     if request.method == "POST":
@@ -149,7 +150,7 @@ def fee_delete(request, pk):
     return render(request, "core/fee_confirm_delete.html", {"fee": fee})
 
 
-@login_required
+@admin_only
 def fee_receipt(request, pk):
     fee = get_object_or_404(Fee, pk=pk)
     return render(request, "core/fee_receipt.html", {"fee": fee})
@@ -256,4 +257,50 @@ def student_detail(request, pk):
         "fee_total": fee_total,
         "fee_paid": fee_paid,
         "fee_balance": fee_total - fee_paid,
+    })
+
+
+import datetime as dt
+from django.db.models import Sum, Count
+
+
+@login_required
+def dashboard_v2(request):
+    today = dt.date.today()
+
+    today_counts = {"P": 0, "A": 0, "L": 0}
+    for row in Attendance.objects.filter(date=today).values("status").annotate(n=Count("id")):
+        if row["status"] in today_counts:
+            today_counts[row["status"]] = row["n"]
+
+    fee_total = Fee.objects.aggregate(s=Sum("amount"))["s"] or 0
+    fee_paid = Fee.objects.aggregate(s=Sum("paid"))["s"] or 0
+
+    week = []
+    for i in range(6, -1, -1):
+        d = today - dt.timedelta(days=i)
+        total = Attendance.objects.filter(date=d).count()
+        present = Attendance.objects.filter(date=d, status="P").count()
+        percent = round(present * 100 / total) if total else 0
+        week.append({"label": d.strftime("%d %b"), "percent": percent, "total": total})
+
+    class_rows = list(
+        Student.objects.values("student_class").annotate(n=Count("id")).order_by("student_class")
+    )
+    biggest = max([c["n"] for c in class_rows], default=1)
+    for c in class_rows:
+        c["percent"] = round(c["n"] * 100 / biggest)
+
+    return render(request, "core/dashboard.html", {
+        "total_students": Student.objects.count(),
+        "total_teachers": Teacher.objects.count(),
+        "today": today,
+        "today_counts": today_counts,
+        "fee_total": fee_total,
+        "fee_paid": fee_paid,
+        "fee_balance": fee_total - fee_paid,
+        "week": week,
+        "class_rows": class_rows,
+        "latest_students": Student.objects.order_by("-created_at")[:5],
+        "recent_fees": Fee.objects.select_related("student").order_by("-date", "-id")[:5],
     })
