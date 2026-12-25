@@ -2,7 +2,7 @@
 {% block title %}Fees{% endblock %}
 {% block content %}
 <h1>Fees</h1>
-<a class="btn" href="{% url 'fee_add' %}">+ New Fee</a>
+<a class="btn" href="{% url 'fee_add' %}">+ New Fee</a> <a class="btn" href="{% url 'fee_pending' %}">Pending Fees</a>
 <form class="search" method="get">
   <input type="text" name="q" value="{{ q }}" placeholder="Student name, roll no or fee title">
   <select name="status" style="padding:10px;border-radius:8px;border:1px solid #3b2a5e;background:#120d1f;color:#f3effb;">
@@ -30,6 +30,7 @@
     <td>{{ f.status }}</td>
     <td>
       <a class="btn small" href="{% url 'fee_receipt' f.pk %}">Receipt</a>
+      <a class="btn small" href="{% url 'fee_message' f.student.pk %}">Message</a>
       <a class="btn small" href="{% url 'fee_edit' f.pk %}">Edit</a>
       <a class="btn small red" href="{% url 'fee_delete' f.pk %}">Delete</a>
     </td>

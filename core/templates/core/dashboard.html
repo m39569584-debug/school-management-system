@@ -1,83 +1,173 @@
 {% extends "core/base.html" %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
+<!-- TALEEMIX_DASH -->
 <style>
-  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin: 20px 0; }
-  .barrow { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 14px; }
-  .barrow .lbl { width: 70px; }
-  .bar { flex: 1; background: #120d1f; border-radius: 8px; height: 16px; overflow: hidden; }
-  .bar span { display: block; height: 100%; background: #a78bfa; }
-  .bar span.blue { background: #60a5fa; }
-  .barrow .val { width: 50px; text-align: right; }
-  .num.red { color: #f87171; }
-  .muted { color: #b4a7d6; font-size: 14px; }
+.dash-title{font-size:44px;letter-spacing:.3px;margin-bottom:10px}
+.dash-title + .subtitle{font-size:17px}
+.cards-main{grid-template-columns:repeat(6,minmax(0,1fr));gap:24px;margin:30px 0}
+.cards-main .card{grid-column:span 2;padding:32px 30px;border-radius:20px}
+.cards-main .card:nth-child(4){grid-column:2 / span 2}
+.cards-main .card:nth-child(5){grid-column:4 / span 2}
+.cards-main .card-label{font-size:14px;letter-spacing:.4px}
+.cards-main .card .num{font-size:50px;margin-top:24px}
+.cards-main .card-icon{width:54px;height:54px;font-size:26px;border-radius:15px}
+@media(max-width:900px){
+  .dash-title{font-size:34px}
+  .cards-main{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .cards-main .card,.cards-main .card:nth-child(4),.cards-main .card:nth-child(5){grid-column:auto;padding:20px}
+  .cards-main .card .num{font-size:38px}
+}
 </style>
+<!-- END TALEEMIX_DASH -->
+<h1 class="dash-title">TALEEMIX Dashboard</h1>
+<p class="subtitle">Welcome back, {{ user.username }}. Here is your school's overview for today.</p>
 
-<h1>Dashboard</h1>
-<p class="muted">Today's date: {{ today }}</p>
+<div class="cards cards-main">
+ <div class="card"><div class="card-top"><span class="card-label">TOTAL STUDENTS</span><span class="card-icon">♙</span></div><div class="num">{{ total_students }}</div><div class="card-label">Registered students</div></div>
+ <div class="card"><div class="card-top"><span class="card-label">TOTAL TEACHERS</span><span class="card-icon">♧</span></div><div class="num">{{ total_teachers }}</div><div class="card-label">Teaching staff</div></div>
+ <div class="card"><div class="card-top"><span class="card-label">PRESENT TODAY</span><span class="card-icon">✓</span></div><div class="num">{{ today_counts.P }}</div><div class="card-label">Students present</div></div>
+ <div class="card"><div class="card-top"><span class="card-label">ABSENT TODAY</span><span class="card-icon">!</span></div><div class="num red">{{ today_counts.A }}</div><div class="card-label">Students absent</div></div>
+ <div class="card"><div class="card-top"><span class="card-label">ON LEAVE</span><span class="card-icon">◷</span></div><div class="num">{{ today_counts.L }}</div><div class="card-label">Students on leave</div></div>
+</div>
 
+{% if not is_teacher %}
 <div class="cards">
-  <div class="card"><div class="num">{{ total_students }}</div>Total Students</div>
-  <div class="card"><div class="num">{{ total_teachers }}</div>Total Teachers</div>
-  <div class="card"><div class="num">{{ today_counts.P }}</div>Present Today</div>
-  <div class="card"><div class="num red">{{ today_counts.A }}</div>Absent Today</div>
-  <div class="card"><div class="num">{{ today_counts.L }}</div>On Leave Today</div>
+ <div class="card"><div class="card-top"><span class="card-label">TOTAL FEES</span><span class="card-icon">¤</span></div><div class="num">{{ fee_total }}</div><div class="card-label">Total fee amount</div></div>
+ <div class="card"><div class="card-top"><span class="card-label">FEES COLLECTED</span><span class="card-icon">✓</span></div><div class="num">{{ fee_paid }}</div><div class="card-label">Payments received</div></div>
+ <div class="card"><div class="card-top"><span class="card-label">PENDING FEES</span><span class="card-icon">◷</span></div><div class="num red">{{ fee_balance }}</div><div class="card-label">Outstanding balance</div></div>
+</div>
+{% endif %}
+
+<!-- TALEEMIX_DASH2 -->
+<style>
+@keyframes tx-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.card,.panel{animation:tx-rise .55s ease both}
+.cards-main .card:nth-child(2){animation-delay:.06s}.cards-main .card:nth-child(3){animation-delay:.12s}
+.cards-main .card:nth-child(4){animation-delay:.18s}.cards-main .card:nth-child(5){animation-delay:.24s}
+@media (prefers-reduced-motion:reduce){.card,.panel{animation:none}}
+.tx-quick{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 4px}
+.tx-h{margin:28px 0 0}
+.tx-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:19px;margin:16px 0}
+@media(max-width:1000px){.tx-grid3{grid-template-columns:1fr}}
+.tx-big{font-size:36px;font-weight:750;color:#04382d}
+.tx-list{list-style:none;margin:0;padding:0}
+.tx-list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+.tx-list li:last-child{border-bottom:0}
+.tx-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin-bottom:8px;align-items:center}
+.tx-dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}
+.tx-chart{display:flex;align-items:flex-end;gap:14px;height:190px}
+.tx-col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}
+.tx-bars{display:flex;align-items:flex-end;justify-content:center;gap:5px;height:150px;width:100%}
+.tx-bar{width:38%;border-radius:6px 6px 0 0;min-height:0}
+.tx-b1{background:#0b6b52}.tx-b2{background:#d4af37}.tx-b3{background:#c75e5e}.tx-b4{background:#e3e8dc}
+.tx-lbl{font-size:11px;color:var(--muted);margin-top:6px}
+.tx-donut{width:170px;height:170px;border-radius:50%;margin:10px auto 16px;position:relative}
+.tx-donut::after{content:"";position:absolute;inset:26px;border-radius:50%;background:#fff}
+.tx-donut span{position:absolute;inset:0;display:grid;place-items:center;z-index:2;font-size:28px;font-weight:750;color:#04382d}
+</style>
+<div class="tx-quick">{% for label, url in quick %}<a class="btn" href="{{ url }}">{{ label }}</a>{% endfor %}</div>
+
+<h2 class="tx-h">Today's Summary</h2>
+<div class="tx-grid3">
+ {% if show_money %}
+ <section class="panel">
+  <h2>Today's Money</h2>
+  <div class="tx-big">Rs. {{ today_collected }}</div><div class="muted">Fees collected today</div>
+  <p style="margin-top:14px"><b>Rs. {{ today_spent }}</b> <span class="muted">expenses today</span></p>
+  <p><b>Rs. {{ pending_total }}</b> <span class="muted">total outstanding fees</span></p>
+ </section>
+ {% endif %}
+ <section class="panel">
+  <h2>Absent Today ({{ absent_total }})</h2>
+  <ul class="tx-list">
+  {% for a in absent_today %}<li><span>{{ a.name }}<br><span class="muted">{{ a.cls }}</span></span>{% if a.wa %}<a class="btn" target="_blank" rel="noopener" href="{{ a.wa }}">WhatsApp</a>{% endif %}</li>
+  {% empty %}<li class="muted">No absences recorded today.</li>{% endfor %}
+  </ul>
+ </section>
+ {% if show_money %}
+ <section class="panel">
+  <h2>Highest Outstanding Fees</h2>
+  <ul class="tx-list">
+  {% for p in top_pending %}<li><span>{{ p.name }}<br><span class="muted">{{ p.cls }} | Rs. {{ p.balance }}</span></span>{% if p.url %}<a class="btn" href="{{ p.url }}">Message</a>{% endif %}</li>
+  {% empty %}<li class="muted">No outstanding fees.</li>{% endfor %}
+  </ul>
+ </section>
+ {% endif %}
 </div>
 
-{% if not is_teacher %}<div class="cards">
-  <div class="card"><div class="num">{{ fee_total }}</div>Total Fees</div>
-  <div class="card"><div class="num">{{ fee_paid }}</div>Fees Collected</div>
-  <div class="card"><div class="num red">{{ fee_balance }}</div>Pending Fees</div>
-</div>{% endif %}
-
 <div class="grid2">
-  <div class="card">
-    <h2>Last 7 Days Attendance (%)</h2>
-    {% for d in week %}
-    <div class="barrow">
-      <span class="lbl">{{ d.label }}</span>
-      <div class="bar"><span style="width: {{ d.percent }}%"></span></div>
-      <span class="val">{% if d.total %}{{ d.percent }}%{% else %}-{% endif %}</span>
-    </div>
-    {% endfor %}
+ {% if show_money %}
+ <section class="panel">
+  <h2>Fees vs Expenses (last 6 months)</h2>
+  <div class="tx-legend"><span><span class="tx-dot tx-b1"></span>Fees collected</span><span><span class="tx-dot tx-b2"></span>Expenses</span></div>
+  <div class="tx-chart">{% for m in months %}<div class="tx-col"><div class="tx-bars"><div class="tx-bar tx-b1" style="height:{{ m.h1 }}%" title="Collected: Rs. {{ m.got_txt }}"></div><div class="tx-bar tx-b2" style="height:{{ m.h2 }}%" title="Expenses: Rs. {{ m.spent_txt }}"></div></div><div class="tx-lbl">{{ m.label }}</div></div>{% endfor %}</div>
+  {% if not chart_has_data %}<p class="muted">No payments or expenses recorded yet.</p>{% endif %}
+ </section>
+ {% endif %}
+ <section class="panel">
+  <h2>Attendance Today</h2>
+  <div class="tx-donut" style="background:{{ donut_style }}"><span>{{ present_percent }}%</span></div>
+  <div class="tx-legend" style="justify-content:center">
+   <span><span class="tx-dot tx-b1"></span>Present {{ att_counts.P }}</span>
+   <span><span class="tx-dot tx-b3"></span>Absent {{ att_counts.A }}</span>
+   <span><span class="tx-dot tx-b2"></span>Leave {{ att_counts.L }}</span>
+   <span><span class="tx-dot tx-b4"></span>Not marked {{ not_marked }}</span>
   </div>
-
-  <div class="card">
-    <h2>Students by Class</h2>
-    {% for c in class_rows %}
-    <div class="barrow">
-      <span class="lbl">{{ c.student_class }}</span>
-      <div class="bar"><span class="blue" style="width: {{ c.percent }}%"></span></div>
-      <span class="val">{{ c.n }}</span>
-    </div>
-    {% empty %}
-    <p class="muted">No students yet.</p>
-    {% endfor %}
-  </div>
+ </section>
+</div>
+<script>
+(function(){
+  if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.querySelectorAll(".cards-main .num").forEach(function(el){
+    var raw = el.textContent.trim();
+    if(!/^\d+$/.test(raw)) return;
+    var end = parseInt(raw, 10), start = null;
+    function step(ts){
+      if(!start) start = ts;
+      var p = Math.min((ts - start) / 700, 1);
+      el.textContent = Math.round(end * p);
+      if(p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+})();
+</script>
+<!-- END TALEEMIX_DASH2 -->
+<div class="grid2">
+ <section class="panel">
+  <h2>Last 7 Days Attendance</h2>
+  {% for d in week %}
+  <div class="barrow"><span class="lbl">{{ d.label }}</span><div class="bar"><span style="width:{{ d.percent }}%"></span></div><span class="val">{% if d.total %}{{ d.percent }}%{% else %}—{% endif %}</span></div>
+  {% endfor %}
+ </section>
+ <section class="panel">
+  <h2>Students by Class</h2>
+  {% for c in class_rows %}
+  <div class="barrow"><span class="lbl">{{ c.student_class }}</span><div class="bar"><span class="blue" style="width:{{ c.percent }}%"></span></div><span class="val">{{ c.n }}</span></div>
+  {% empty %}<p class="muted">No students registered yet.</p>{% endfor %}
+ </section>
 </div>
 
 <div class="grid2">
-  <div>
-    <h2>New Students</h2>
-    <table>
-      <tr><th>Name</th><th>Roll No</th><th>Class</th></tr>
-      {% for s in latest_students %}
-      <tr><td>{{ s.name }}</td><td>{{ s.roll_no }}</td><td>{{ s.student_class }}</td></tr>
-      {% empty %}
-      <tr><td colspan="3">No students yet.</td></tr>
-      {% endfor %}
-    </table>
-  </div>
-{% if not is_teacher %}  <div>
-    <h2>Recent Fees</h2>
-    <table>
-      <tr><th>Student</th><th>Fee</th><th>Balance</th><th>Status</th></tr>
-      {% for f in recent_fees %}
-      <tr><td>{{ f.student.name }}</td><td>{{ f.title }}</td><td>{{ f.balance }}</td><td>{{ f.status }}</td></tr>
-      {% empty %}
-      <tr><td colspan="4">No fees yet.</td></tr>
-      {% endfor %}
-    </table>
-  </div>{% endif %}
+ <section class="panel">
+  <h2>Recently Added Students</h2>
+  <table><thead><tr><th>Name</th><th>Roll No.</th><th>Class</th></tr></thead><tbody>
+  {% for s in latest_students %}<tr><td>{{ s.name }}</td><td>{{ s.roll_no }}</td><td>{{ s.student_class }}</td></tr>
+  {% empty %}<tr><td colspan="3">No students yet.</td></tr>{% endfor %}
+  </tbody></table>
+  <p><a class="btn" href="{% url 'student_list' %}">View Students</a></p>
+ </section>
+ {% if not is_teacher %}
+ <section class="panel">
+  <h2>Recent Fee Records</h2>
+  <table><thead><tr><th>Student</th><th>Fee</th><th>Balance</th><th>Status</th></tr></thead><tbody>
+  {% for f in recent_fees %}<tr><td>{{ f.student.name }}</td><td>{{ f.title }}</td><td>{{ f.balance }}</td><td>{{ f.status }}</td></tr>
+  {% empty %}<tr><td colspan="4">No fee records yet.</td></tr>{% endfor %}
+  </tbody></table>
+  <p><a class="btn" href="{% url 'fee_list' %}">View Fees</a></p>
+ </section>
+ {% endif %}
 </div>
 {% endblock %}
+

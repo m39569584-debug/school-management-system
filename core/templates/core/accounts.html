@@ -1,0 +1,47 @@
+{% extends "core/base.html" %}
+{% block title %}Accounts{% endblock %}
+{% block content %}
+<style>@media print{.sidebar,.topbar,.noprint,.taleemix-footer-social{display:none!important}.main{margin:0!important;width:100%!important}}</style>
+<h1>Accounts</h1>
+<p class="subtitle">Fees collected and school expenses. Fee amounts are counted by the date on the fee record.</p>
+<section class="panel"><table>
+<tr><th>Period</th><th>Fees collected</th><th>Expenses</th><th>Net</th></tr>
+{% for r in rows %}<tr>
+  <td>{{ r.label }}<br><span class="muted">{{ r.start|date:"d M" }} - {{ r.end|date:"d M Y" }}</span></td>
+  <td>Rs. {{ r.collected|floatformat:"-2" }}</td><td>Rs. {{ r.spent|floatformat:"-2" }}</td><td><b>Rs. {{ r.net|floatformat:"-2" }}</b></td>
+</tr>{% endfor %}
+</table>
+<form class="noprint" method="get" style="margin-top:16px">
+  From: <input type="date" name="from" value="{{ from_value }}"> To: <input type="date" name="to" value="{{ to_value }}">
+  <button class="btn" type="submit">Get report</button>
+  <button class="btn" type="button" onclick="window.print()">Print</button>
+</form></section>
+
+<div class="grid2">
+<section class="panel noprint"><h2>Add expense</h2>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn" type="submit">Save</button></form><datalist id="titles">{% for x in title_options %}<option value="{{ x }}">{% endfor %}</datalist>
+<datalist id="categories">{% for x in category_options %}<option value="{{ x }}">{% endfor %}</datalist>
+{{ last_expense|json_script:"lastexp" }}
+<script>
+(function(){
+  var data = JSON.parse(document.getElementById("lastexp").textContent);
+  var title = document.getElementById("id_title"), cat = document.getElementById("id_category"), amt = document.getElementById("id_amount");
+  if(!title) return;
+  function fill(){
+    var d = data[title.value];
+    if(!d) return;
+    if(!amt.value) amt.value = d.amount;
+    if(!cat.value && d.category) cat.value = d.category;
+  }
+  title.addEventListener("change", fill);
+  title.addEventListener("blur", fill);
+})();
+</script>
+</section>
+<section class="panel"><h2>Recent expenses</h2><table>
+<tr><th>Date</th><th>Item</th><th>Category</th><th>Amount</th></tr>
+{% for e in expenses %}<tr><td>{{ e.date|date:"d M Y" }}</td><td>{{ e.title }}</td><td>{{ e.category|default:"-" }}</td><td>Rs. {{ e.amount|floatformat:"-2" }}</td></tr>
+{% empty %}<tr><td colspan="4">No expenses recorded yet.</td></tr>{% endfor %}
+</table></section>
+</div>
+{% endblock %}

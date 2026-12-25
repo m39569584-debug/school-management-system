@@ -1,0 +1,28 @@
+{% extends "core/base.html" %}
+{% block title %}Teacher Attendance{% endblock %}
+{% block content %}
+<style>@media print{.sidebar,.topbar,.noprint,.taleemix-footer-social{display:none!important}.main{margin:0!important;width:100%!important}}</style>
+<h1>Teacher Attendance</h1>
+{% if just_saved %}<p><b>Attendance saved.</b></p>{% endif %}
+<form method="get" class="noprint"><input type="date" name="date" value="{{ date_str }}"> <button class="btn" type="submit">Show</button></form>
+<div class="cards">
+  <div class="card"><div class="num">{{ counts.P }}</div>Present</div>
+  <div class="card"><div class="num red">{{ counts.A }}</div>Absent</div>
+  <div class="card"><div class="num">{{ counts.L }}</div>Leave</div>
+  <div class="card"><div class="num">{{ not_marked }}</div>Not marked</div>
+</div>
+<form method="post">{% csrf_token %}
+<input type="hidden" name="date" value="{{ date_str }}">
+<section class="panel"><table>
+<tr><th>Teacher</th><th>Subject</th><th>Present</th><th>Absent</th><th>Leave</th><th>Present this month</th><th>Absent this month</th></tr>
+{% for r in rows %}<tr>
+  <td>{{ r.teacher.name }}</td><td>{{ r.teacher.subject }}</td>
+  <td><input type="radio" style="width:auto" name="status_{{ r.teacher.pk }}" value="P" {% if r.status == "P" %}checked{% endif %}></td>
+  <td><input type="radio" style="width:auto" name="status_{{ r.teacher.pk }}" value="A" {% if r.status == "A" %}checked{% endif %}></td>
+  <td><input type="radio" style="width:auto" name="status_{{ r.teacher.pk }}" value="L" {% if r.status == "L" %}checked{% endif %}></td>
+  <td>{{ r.present_m }}</td><td>{{ r.absent_m }}</td>
+</tr>{% empty %}<tr><td colspan="7">Add teachers first.</td></tr>{% endfor %}
+</table>
+{% if rows %}<p class="noprint"><button class="btn" type="submit">Save Attendance</button> <button class="btn" type="button" onclick="window.print()">Print</button></p>{% endif %}
+</section></form>
+{% endblock %}

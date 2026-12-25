@@ -1,0 +1,8 @@
+{% extends "core/base.html" %}
+{% block title %}Salary Edit{% endblock %}
+{% block content %}
+<h1>{{ r.teacher.name }}: {{ r.month|date:"F Y" }}</h1>
+<p class="subtitle">Salary Rs. {{ r.base|floatformat:"-2" }}. You can change the deduction or bonus.</p>
+<section class="panel"><form method="post">{% csrf_token %}{{ form.as_p }}
+<button class="btn" type="submit">Save</button> <a class="btn" href="{% url 'salary' %}?month={{ r.month|date:'Y-m' }}">Back</a></form></section>
+{% endblock %}

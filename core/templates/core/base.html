@@ -1,109 +1,342 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}School System{% endblock %}</title>
+<title>{% block title %}Dashboard{% endblock %} | TALEEMIX</title>
 <style>
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: Arial, sans-serif; background: #120d1f; color: #f3effb; }
-  nav { display: flex; align-items: center; gap: 18px; padding: 14px 28px; background: #221838; border-bottom: 1px solid #3b2a5e; }
-  nav .brand { font-weight: 700; color: #a78bfa; font-size: 18px; margin-right: auto; }
-  nav a { color: #f3effb; text-decoration: none; }
-  nav a:hover { color: #a78bfa; }
-  nav button { background: none; border: 1px solid #3b2a5e; color: #f3effb; padding: 6px 12px; border-radius: 8px; cursor: pointer; }
-  .container { max-width: 1000px; margin: 28px auto; padding: 0 20px; }
-  h1 { color: #a78bfa; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin: 20px 0; }
-  .card { background: #221838; border: 1px solid #3b2a5e; border-radius: 14px; padding: 20px; }
-  .card .num { font-size: 36px; font-weight: 700; color: #a78bfa; }
-  table { width: 100%; border-collapse: collapse; background: #221838; border-radius: 12px; overflow: hidden; }
-  th, td { padding: 12px; text-align: left; border-bottom: 1px solid #3b2a5e; }
-  th { background: #2d2149; color: #a78bfa; }
-  .btn { display: inline-block; background: #a78bfa; color: #1b1036; padding: 9px 16px; border-radius: 8px; text-decoration: none; font-weight: 600; border: none; cursor: pointer; }
-  .btn.red { background: #f87171; }
-  .btn.small { padding: 5px 10px; font-size: 13px; }
-  input, textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #3b2a5e; background: #120d1f; color: #f3effb; }
-  .search { display: flex; gap: 10px; margin: 16px 0; }
-  .box { background: #221838; border: 1px solid #3b2a5e; border-radius: 14px; padding: 24px; max-width: 500px; }
-  .errorlist { color: #f87171; list-style: none; padding: 0; margin: 4px 0; }
-  p { line-height: 1.6; }
+:root {
+ --bg:#f7f5e9;--white:#fff;--dark:#173f35;--green:#668b70;
+ --green-light:#e8eee2;--text:#263b32;--muted:#78877b;
+ --border:#e3e8dc;--orange:#b5c99a;--red:#c75e5e;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif}
+a{text-decoration:none;color:inherit}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:255px;background:var(--dark);color:#dce9e2;padding:26px 17px;position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;z-index:20;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:12px;padding:5px 9px 30px}
+.logo{width:43px;height:43px;border-radius:13px;background:var(--green);display:grid;place-items:center;font-size:23px}
+.brand strong{display:block;color:#fff;font-size:19px}
+.brand small{display:block;color:#a5b9ad;font-size:10px;letter-spacing:1.6px;margin-top:4px}
+.nav-label{font-size:10px;color:#8fa69a;letter-spacing:1.7px;padding:17px 12px 9px}
+.nav-link{display:flex;align-items:center;gap:12px;padding:12px 13px;border-radius:9px;color:#c4d2ca;font-size:13px;margin:3px 0;transition:.2s}
+.nav-link:hover,.nav-link.active{background:#25483b;color:#fff}
+.nav-link.active{border-left:3px solid #41b99a;padding-left:10px}
+.nav-icon{width:20px;text-align:center;font-size:17px}
+.sidebar-bottom{margin-top:auto;border-top:1px solid #34483e;padding-top:17px}
+.main{margin-left:255px;width:calc(100% - 255px);min-width:0}
+.topbar{height:76px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 34px;position:sticky;top:0;z-index:10}
+.top-title{font-weight:700;font-size:16px}
+.top-right{display:flex;align-items:center;gap:15px}
+.date-pill{font-size:12px;color:var(--muted);background:#f6f8f7;padding:10px 14px;border-radius:9px}
+.avatar{height:37px;width:37px;background:var(--green-light);color:var(--green);border-radius:50%;display:grid;place-items:center;font-weight:700}
+.content{padding:32px 35px;max-width:1500px;margin:auto}
+h1{font-size:27px;color:var(--dark);margin:0 0 7px}
+h2{font-size:16px;color:var(--dark)}
+.subtitle,.muted{color:var(--muted);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:17px;margin:27px 0}
+.card{background:#fff;border:1px solid var(--border);border-radius:13px;padding:21px;box-shadow:0 3px 12px #172d1c08;min-width:0}
+.card-top{display:flex;align-items:center;justify-content:space-between}
+.card-icon{width:39px;height:39px;border-radius:11px;background:var(--green-light);display:grid;place-items:center;font-size:19px}
+.card .num{font-size:29px;font-weight:750;color:var(--dark);margin-top:17px}
+.card-label{font-size:12px;color:var(--muted);margin-top:5px}
+.num.red{color:var(--red)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:19px;margin:20px 0}
+.panel{background:#fff;border:1px solid var(--border);border-radius:13px;padding:22px;min-width:0}
+.panel h2{margin:0 0 20px}
+.barrow{display:flex;align-items:center;gap:12px;margin:15px 0;font-size:12px}
+.barrow .lbl{width:65px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.bar{height:9px;background:#edf2ef;border-radius:20px;overflow:hidden;flex:1}
+.bar span{height:100%;display:block;background:var(--green);border-radius:20px}
+.bar span.blue{background:#70a9bc}
+.barrow .val{width:42px;text-align:right;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:13px 10px;text-align:left;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-weight:600;background:#f8faf9}
+td{color:var(--text)}
+tr:last-child td{border-bottom:0}
+.btn{display:inline-block;background:var(--green);color:#fff;padding:10px 15px;border-radius:8px;font-size:12px;font-weight:600}
+.btn:hover{background:#066653}
+.logout{width:100%;background:transparent;border:0;color:#c4d2ca;text-align:left;padding:12px;cursor:pointer;font-size:13px}
+.logout:hover{color:#fff}
+@media(max-width:900px){.sidebar{width:210px}.main{margin-left:210px;width:calc(100% - 210px)}.content{padding:25px 20px}.topbar{padding:0 20px}}
+@media(max-width:650px){.sidebar{position:relative;width:100%;height:auto;padding:12px;inset:auto}.layout{display:block}.brand{padding:5px 8px 12px}.sidebar .nav-label,.sidebar-bottom{display:none}.sidebar nav{display:flex;overflow-x:auto;gap:5px}.nav-link{white-space:nowrap;padding:10px}.main{margin:0;width:100%}.topbar{height:60px}.content{padding:22px 14px}.grid2{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:14px}.card .num{font-size:24px}}
 
-  /* polish */
-  body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; background: linear-gradient(160deg, #120d1f 0%, #1a1230 100%); min-height: 100vh; }
-  nav { position: sticky; top: 0; z-index: 10; box-shadow: 0 4px 16px rgba(0,0,0,0.35); flex-wrap: wrap; }
-  nav a { padding: 4px 2px; border-bottom: 2px solid transparent; transition: 0.2s; }
-  nav a:hover { border-bottom-color: #a78bfa; }
-  .card { transition: transform 0.2s, box-shadow 0.2s; }
-  .card:hover { transform: translateY(-4px); box-shadow: 0 10px 24px rgba(0,0,0,0.35); }
-  table { box-shadow: 0 6px 18px rgba(0,0,0,0.25); }
-  tr:hover td { background: #2d2149; }
-  .btn { transition: 0.2s; }
-  .btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
-  input:focus, textarea:focus, select:focus { outline: 2px solid #a78bfa; border-color: #a78bfa; }
-  h1 { letter-spacing: 0.5px; }
-
-
-/* THEME START */
-body{background:#fff6f4!important;color:#2a1330!important;font-family:'Segoe UI',Tahoma,Arial,sans-serif}
-nav{background:linear-gradient(90deg,#3d0f55,#9d2f84,#ef5b6a)!important;border-bottom:none!important;padding:12px 28px!important;gap:8px!important;box-shadow:0 6px 20px rgba(61,15,85,.35)!important}
-nav a.brand{display:flex;align-items:center;gap:12px;margin-right:auto;color:#ffffff!important;padding:0!important;border-radius:0!important;background:none!important}
-.logo{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:28px}
-.brandtext{display:flex;flex-direction:column;line-height:1.1;font-size:23px;font-weight:800;letter-spacing:.3px}
-.brandtext small{font-size:10px;font-weight:700;opacity:.9;letter-spacing:2px;text-transform:uppercase;margin-top:4px}
-nav a:not(.brand){color:#ffffff!important;padding:8px 14px!important;border-radius:999px!important;border-bottom:none!important;font-weight:600;font-size:14px;transition:.2s}
-nav a:not(.brand):hover{background:rgba(255,255,255,.22)!important}
-nav a.active{background:#ffffff!important;color:#9d2f84!important}
-nav button{background:rgba(255,255,255,.2)!important;border:1px solid #ffffff!important;color:#ffffff!important;border-radius:999px!important;padding:8px 16px!important;font-weight:600;cursor:pointer}
-nav button:hover{background:#ffffff!important;color:#9d2f84!important}
-h1,h2{color:#9d2f84!important}
-.card,.box{background:#ffffff!important;border:1px solid #f4d9e2!important;box-shadow:0 4px 14px rgba(157,47,132,.08)}
-.card:hover{box-shadow:0 12px 26px rgba(157,47,132,.18)!important}
-.card .num{color:#9d2f84!important}
-.card .num.red,.num.red{color:#e11d48!important}
-.muted{color:#8a6a85!important}
-table{background:#ffffff!important;box-shadow:0 4px 14px rgba(157,47,132,.08)!important}
-th{background:#fde8ef!important;color:#9d2f84!important}
-th,td{border-bottom:1px solid #f4d9e2!important}
-tr:hover td{background:#fff0f4!important}
-.btn{background:linear-gradient(90deg,#9d2f84,#ef5b6a)!important;color:#ffffff!important;border-radius:10px!important}
-.btn.red{background:#e11d48!important;color:#ffffff!important}
-input:not([type=radio]):not([type=checkbox]),textarea,select{background:#ffffff!important;color:#2a1330!important;border:1px solid #f4d9e2!important;border-radius:10px!important}
-input:focus,textarea:focus,select:focus{outline:2px solid #9d2f84!important}
-.bar{background:#f8e3ea!important}
-.bar span{background:linear-gradient(90deg,#9d2f84,#ef5b6a)!important}
-.bar span.blue{background:#ef5b6a!important}
-a[style*="margin-left"]{color:#9d2f84!important}
-.errorlist{color:#e11d48}
-/* THEME END */
-
+/* TALEEMIX premium branding */
+.logo{
+ background:#668b70;
+ border:1px solid #B5C99A;
+ box-shadow:0 5px 16px #00000025;
+}
+.sidebar{
+ background:#173F35;
+}
+.nav-link:hover,.nav-link.active{
+ background:#31594A;
+}
+.nav-link.active{
+ border-left-color:#B5C99A;
+}
+.card,.panel{
+ border-radius:16px;
+ box-shadow:0 5px 18px #173f3509;
+}
+.card:hover,.panel:hover{
+ border-color:#B5C99A;
+}
+.card-icon{
+ background:#e8eee2;
+ color:#31594A;
+}
+.btn{
+ background:#668b70;
+ transition:.2s ease;
+}
+.btn:hover{
+ background:#173F35;
+}
+.topbar{
+ background:#fffefa;
+}
+h1,h2{
+ color:#173F35;
+}
+.login-card{
+ max-width:430px;
+ margin:60px auto;
+ padding:35px;
+ background:white;
+ border:1px solid #e3e8dc;
+ border-radius:18px;
+ box-shadow:0 12px 35px #173f3512;
+}
+.login-card input{
+ width:100%;
+ padding:12px;
+ border:1px solid #dce5d8;
+ border-radius:8px;
+ margin-top:5px;
+}
+.login-card label{
+ font-size:13px;
+ font-weight:600;
+}
 </style>
+<!-- TALEEMIX_BG -->
+<style>
+body{
+  background-color:#f4f1e3;
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(181,201,154,.45) 0, transparent 38%),
+    radial-gradient(circle at 92% 14%, rgba(102,139,112,.22) 0, transparent 34%),
+    radial-gradient(circle at 78% 92%, rgba(181,201,154,.40) 0, transparent 40%),
+    linear-gradient(rgba(23,63,53,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(23,63,53,.035) 1px, transparent 1px);
+  background-size:auto, auto, auto, 32px 32px, 32px 32px;
+  background-attachment:fixed;
+}
+body:not(:has(.layout)){
+  background-color:#173f35;
+  background-image:
+    radial-gradient(circle at 15% 20%, rgba(181,201,154,.28) 0, transparent 40%),
+    radial-gradient(circle at 85% 80%, rgba(102,139,112,.40) 0, transparent 45%),
+    linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px),
+    linear-gradient(135deg, #173f35 0%, #31594a 55%, #668b70 100%);
+  background-size:auto, auto, 32px 32px, 32px 32px, auto;
+  background-attachment:fixed;
+}
+.card,.panel{background:rgba(255,255,255,.95);backdrop-filter:blur(2px)}
+.topbar{background:rgba(255,254,250,.92);backdrop-filter:blur(6px)}
+@media print{body{background:#fff !important}}
+</style>
+<!-- END TALEEMIX_BG -->
+<!-- TALEEMIX_CARD_GLOW -->
+<style>
+@property --tx-angle{syntax:"<angle>";initial-value:0deg;inherits:false}
+.card{position:relative}
+.card::before{
+  content:"";position:absolute;inset:-3px;border-radius:19px;padding:3px;
+  background:conic-gradient(from var(--tx-angle), transparent 0 55%, #668b70 68%, #41b99a 82%, #e8d6ad 92%, #ffffff 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity:0;transition:opacity .25s ease;pointer-events:none;
+}
+.card:hover::before{opacity:1;animation:tx-spin 2.6s linear infinite}
+@keyframes tx-spin{to{--tx-angle:360deg}}
+@media (prefers-reduced-motion:reduce){.card:hover::before{animation:none}}
+@media print{.card::before{display:none}}
+</style>
+<!-- END TALEEMIX_CARD_GLOW -->
+<!-- TALEEMIX_THEME3 -->
+<link rel="icon" type="image/png" href="{% static 'core/logo.png' %}">
+<style>
+.sidebar{width:290px;background:linear-gradient(180deg,#04382d 0%,#012a22 100%)}
+.main{margin-left:290px;width:calc(100% - 290px)}
+@media(max-width:900px){.sidebar{width:230px}.main{margin-left:230px;width:calc(100% - 230px)}}
+@media(max-width:650px){.sidebar{width:100%}.main{margin:0;width:100%}}
+.brand-wm{display:block;padding:2px 2px 22px}
+.brand-wm img{width:100%;height:auto;display:block;border-radius:14px;border:1px solid rgba(212,175,55,.55);box-shadow:0 0 16px rgba(212,175,55,.28)}
+.nav-label{color:#b8a25a}
+.nav-link:hover,.nav-link.active{background:rgba(212,175,55,.14);color:#fff}
+.nav-link.active{border-left-color:#d4af37}
+.btn{background:#0b6b52;color:#fff}
+.btn:hover{background:#d4af37;color:#012a22}
+h1,h2{color:#04382d}
+.card:hover,.panel:hover{border-color:#d4af37}
+.card-icon{background:#e9efe0;color:#04382d}
+.avatar{background:#efe5b8;color:#04382d}
+.card::before{background:conic-gradient(from var(--tx-angle), transparent 0 55%, #0b6b52 68%, #d4af37 85%, #fff3c4 100%)}
+body:not(:has(.layout)){
+  background-color:#012a22;
+  background-image:
+    radial-gradient(circle at 15% 20%, rgba(212,175,55,.22) 0, transparent 40%),
+    radial-gradient(circle at 85% 80%, rgba(11,107,82,.55) 0, transparent 45%),
+    linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px),
+    linear-gradient(135deg, #012a22 0%, #04382d 55%, #0b6b52 100%);
+  background-size:auto, auto, 32px 32px, 32px 32px, auto;
+}
+.login-card{max-width:540px;text-align:center;border:1px solid #d4af37}
+.login-card .login-banner{width:100%;height:auto;display:block;border-radius:16px;margin-bottom:14px;box-shadow:0 6px 22px rgba(1,42,34,.35)}
+.login-card form{text-align:left}
+.taleemix-footer-social{background:#012a22 !important;color:#e6c869 !important}
+.taleemix-footer-links a{color:#e6c869 !important;border-color:rgba(212,175,55,.45) !important}
+.taleemix-footer-links a:hover{background:#d4af37 !important;border-color:#d4af37 !important;color:#012a22 !important}
+</style>
+<!-- END TALEEMIX_THEME3 -->
 </head>
 <body>
 {% if user.is_authenticated %}
-<nav>
-  <span class="brand">&#127891; School System</span>
-  <a href="{% url 'dashboard' %}">&#128202; Dashboard</a>
-  <a href="{% url 'student_list' %}">&#128101; Students</a>
-  {% if not is_teacher %}<a href="{% url 'teacher_list' %}">&#128214; Teachers</a>{% endif %}
-  <a href="{% url 'attendance_mark' %}">&#9989; Attendance</a>
-  <a href="{% url 'attendance_report' %}">&#128196; Report</a>
-  {% if not is_teacher %}<a href="{% url 'fee_list' %}">&#128176; Fees</a>{% endif %}
-  {% if not is_teacher %}<a href="{% url 'admin:index' %}">&#9881; Admin</a>{% endif %}
-  <form method="post" action="{% url 'logout' %}" style="margin:0">
-    {% csrf_token %}
-    <button type="submit">Logout</button>
+<div class="layout">
+<aside class="sidebar">
+ <a class="brand brand-wm" href="{% url 'dashboard' %}"><img src="{% static 'core/banner.png' %}" alt="TALEEMIX Smart School System"></a>
+ <nav>
+  <div class="nav-label">MAIN MENU</div>
+  <a class="nav-link" href="{% url 'dashboard' %}"><span class="nav-icon">▦</span>Dashboard</a>
+  <a class="nav-link" href="{% url 'student_list' %}"><span class="nav-icon">♙</span>Students</a>
+  {% if not is_teacher %}<a class="nav-link" href="{% url 'teacher_list' %}"><span class="nav-icon">♧</span>Teachers</a>{% endif %}
+  <div class="nav-label">ACADEMICS</div>
+  <a class="nav-link" href="{% url 'attendance_mark' %}"><span class="nav-icon">✓</span>Attendance</a>
+  <a class="nav-link" href="{% url 'attendance_report' %}"><span class="nav-icon">▤</span>Attendance Reports</a>
+  <div class="nav-label">FINANCE</div>
+  {% if not is_teacher %}<a class="nav-link" href="{% url 'fee_list' %}"><span class="nav-icon">Rs</span>Fees & Payments</a><a class="nav-link" href="{% url 'fee_pending' %}"><span class="nav-icon">!</span>Pending Fees</a>{% endif %}
+  {% if not is_teacher %}
+  <div class="nav-label">MANAGEMENT</div>
+  <a class="nav-link" href="{% url 'accounts' %}"><span class="nav-icon">=</span>Accounts</a>
+  <a class="nav-link" href="{% url 'teacher_attendance' %}"><span class="nav-icon">&#10003;</span>Teacher Attendance</a>
+  <a class="nav-link" href="{% url 'notices' %}"><span class="nav-icon">&#9993;</span>Notices</a>
+  <a class="nav-link" href="{% url 'transport' %}"><span class="nav-icon">&#9992;</span>Transport</a>
+  <a class="nav-link" href="{% url 'salary' %}"><span class="nav-icon">&#9830;</span>Salaries</a>
+  <div class="nav-label">SYSTEM</div>
+  <a class="nav-link" href="{% url 'admin:index' %}"><span class="nav-icon">⚙</span>Administration</a>
+  {% endif %}
+ </nav>
+ <div class="sidebar-bottom">
+  <form method="post" action="{% url 'logout' %}">
+   {% csrf_token %}
+   <button class="logout" type="submit">↪ &nbsp; Sign out</button>
   </form>
-</nav>
-{% endif %}
-<div class="container">
-{% block content %}{% endblock %}
+ </div>
+</aside>
+<div class="main">
+ <header class="topbar">
+  <div class="top-title">TALEEMIX Administration</div>
+  <div class="top-right">
+   <div class="date-pill">{% now "D, d M Y" %}</div>
+   <div class="avatar">{{ user.username|first|upper }}</div>
+  </div>
+ </header>
+ <main class="content">{% block content %}{% endblock %}</main>
 </div>
-<script>/* nav-active-script */
-(function(){var p=location.pathname,best=null,len=0;
-document.querySelectorAll('nav a:not(.brand)').forEach(function(a){var h=a.getAttribute('href');
-if(h&&(h===p||(h!=='/'&&p.indexOf(h)===0))&&h.length>len){best=a;len=h.length;}});
-if(best){best.classList.add('active');}})();
+</div>
+{% else %}
+<main class="content">{% block guest_content %}{% endblock %}</main>
+{% endif %}
+<script>
+(function(){
+var p=location.pathname,best=null,len=0;
+document.querySelectorAll('.nav-link').forEach(function(a){
+var h=a.getAttribute('href');
+if(h&&(h===p||(h!=='/'&&p.indexOf(h)===0))&&h.length>len){best=a;len=h.length;}
+});
+if(best)best.classList.add('active');
+})();
 </script>
+
+
+
+<!-- TALEEMIX_FOOTER_SOCIAL -->
+<style>
+.taleemix-footer-social {
+    background: #102c27;
+    color: #e8d6ad;
+    padding: 28px 20px;
+    margin-top: 35px;
+    text-align: center;
+    border-top: 1px solid rgba(232,214,173,.2);
+}
+.taleemix-footer-social h3 {
+    margin: 0 0 10px;
+    font-size: 20px;
+}
+.taleemix-footer-social p {
+    margin: 0 0 18px;
+    opacity: .85;
+    font-size: 13px;
+}
+.taleemix-footer-links {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.taleemix-footer-links a {
+    color: #e8d6ad !important;
+    text-decoration: none !important;
+    border: 1px solid rgba(232,214,173,.35);
+    border-radius: 22px;
+    padding: 9px 17px;
+    font-size: 13px;
+    transition: .2s;
+}
+.taleemix-footer-links a:hover {
+    background: #087f68;
+    border-color: #087f68;
+    color: white !important;
+}
+.taleemix-footer-bottom {
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(232,214,173,.18);
+    font-size: 12px;
+    opacity: .75;
+}
+</style>
+
+<footer class="taleemix-footer-social">
+    <h3>TALEEMIX</h3>
+    <p>Connecting Education, People & Possibilities.</p>
+
+    <div class="taleemix-footer-links">
+        <a href="https://wa.me/923233193923" target="_blank" rel="noopener">WhatsApp</a>
+        <a href="https://www.linkedin.com/in/m39569584-debu/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/m39569584-debug" target="_blank" rel="noopener">GitHub</a>
+        <a href="mailto:m39569584@gmail.com">Email</a>
+        <a href="https://chatgpt.com/" target="_blank" rel="noopener">AI Assistant</a>
+    </div>
+
+    <div class="taleemix-footer-bottom">
+        © 2026 TALEEMIX. All Rights Reserved.
+    </div>
+</footer>
+<!-- END TALEEMIX_FOOTER_SOCIAL -->
 </body>
 </html>
+
+
+

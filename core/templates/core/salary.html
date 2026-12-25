@@ -1,0 +1,43 @@
+{% extends "core/base.html" %}
+{% block title %}Salaries{% endblock %}
+{% block content %}
+<style>@media print{.sidebar,.topbar,.noprint,.taleemix-footer-social{display:none!important}.main{margin:0!important;width:100%!important}}</style>
+<h1>Teacher Salaries: {{ month_label }}</h1>
+<form method="get" class="noprint" style="margin:10px 0">
+  <input type="month" name="month" value="{{ month_value }}"> <button class="btn" type="submit">Show</button>
+</form>
+<div class="cards">
+  <div class="card"><div class="num">Rs. {{ total|floatformat:"-2" }}</div>Total salaries</div>
+  <div class="card"><div class="num">Rs. {{ paid|floatformat:"-2" }}</div>Paid</div>
+  <div class="card"><div class="num red">Rs. {{ remaining|floatformat:"-2" }}</div>Remaining</div>
+</div>
+<p class="noprint">
+  <form method="post" action="{% url 'salary_generate' %}" style="display:inline">{% csrf_token %}<input type="hidden" name="month" value="{{ month_value }}"><button class="btn" type="submit">Generate this month's salaries</button></form>
+  <form method="post" action="{% url 'salary_payall' %}" style="display:inline" onsubmit="return confirm('Mark all teachers as paid?')">{% csrf_token %}<input type="hidden" name="month" value="{{ month_value }}"><button class="btn" type="submit">Mark all as Paid</button></form>
+  <button class="btn" type="button" onclick="window.print()">Print</button>
+</p>
+<section class="panel"><table>
+<tr><th>Teacher</th><th>Subject</th><th>Salary</th><th>Absent days</th><th>Deduction</th><th>Bonus</th><th>Net pay</th><th>Status</th><th class="noprint"></th></tr>
+{% for x in rows %}<tr>
+  <td>{{ x.r.teacher.name }}</td><td>{{ x.r.teacher.subject }}</td>
+  <td>{{ x.r.base|floatformat:"-2" }}</td><td>{{ x.absent }}</td>
+  <td>{{ x.r.deduction|floatformat:"-2" }}</td><td>{{ x.r.bonus|floatformat:"-2" }}</td>
+  <td><b>Rs. {{ x.r.net|floatformat:"-2" }}</b>{% if x.r.note %}<br><span class="muted">{{ x.r.note }}</span>{% endif %}</td>
+  <td>{% if x.r.paid %}Paid ({{ x.r.paid_on|date:"d M" }}){% else %}Pending{% endif %}</td>
+  <td class="noprint">
+    <form method="post" action="{% url 'salary_paid' x.r.pk %}" style="display:inline">{% csrf_token %}<button class="btn" type="submit">{% if x.r.paid %}Undo{% else %}Paid{% endif %}</button></form>
+    <a class="btn" href="{% url 'salary_edit' x.r.pk %}">Edit</a>
+  </td>
+</tr>{% empty %}<tr><td colspan="9">This month's salaries have not been generated yet. First set the salaries below, then press Generate this month's salaries.</td></tr>{% endfor %}
+</table></section>
+
+<section class="panel noprint" style="margin-top:19px"><h2>Set monthly salaries</h2>
+<form method="post">{% csrf_token %}<input type="hidden" name="set_pay" value="1">
+<table><tr><th>Teacher</th><th>Subject</th><th>Monthly salary (Rs.)</th></tr>
+{% for p in pay_rows %}<tr><td>{{ p.t.name }}</td><td>{{ p.t.subject }}</td>
+<td><input type="number" min="0" step="1" name="pay_{{ p.t.pk }}" value="{{ p.pay|floatformat:'0' }}" style="padding:8px;width:140px;border:1px solid #ccd;border-radius:8px"></td></tr>
+{% empty %}<tr><td colspan="3">Add teachers first.</td></tr>{% endfor %}
+</table>
+<p><button class="btn" type="submit">Save</button></p></form>
+<p class="muted">When salaries are generated, a deduction (salary / 30 per day) is applied automatically for each absent day. Use Edit to change it if needed.</p></section>
+{% endblock %}

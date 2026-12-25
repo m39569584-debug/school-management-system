@@ -1,0 +1,28 @@
+{% extends "core/base.html" %}
+{% block title %}Transport{% endblock %}
+{% block content %}
+<h1>Transport</h1>
+<p class="subtitle">School buses and vans, their expenses and student fares.</p>
+{% if made %}<p><b>{{ made }} students had their {{ month_title }} fee created.</b> (Students who already had one were skipped.)</p>{% endif %}
+<div class="cards">
+  <div class="card"><div class="num">{{ totals.vehicles }}</div>Vehicles</div>
+  <div class="card"><div class="num">{{ totals.students }}</div>Students using transport</div>
+  <div class="card"><div class="num">Rs. {{ totals.expected|floatformat:"-2" }}</div>Monthly fares (estimated)</div>
+  <div class="card"><div class="num red">Rs. {{ totals.spent|floatformat:"-2" }}</div>Expenses this month</div>
+  <div class="card"><div class="num">Rs. {{ totals.net|floatformat:"-2" }}</div>Net (estimated)</div>
+</div>
+<section class="panel"><table>
+<tr><th>Vehicle</th><th>Number</th><th>Driver</th><th>Students</th><th>Fare</th><th>Expenses (this month)</th><th>Bachat</th><th></th></tr>
+{% for r in rows %}<tr>
+  <td>{{ r.v.name }}</td><td>{{ r.v.number_plate|default:"-" }}</td>
+  <td>{{ r.v.driver_name|default:"-" }}<br><span class="muted">{{ r.v.driver_phone }}</span></td>
+  <td>{{ r.students }}</td><td>Rs. {{ r.expected|floatformat:"-2" }}</td><td>Rs. {{ r.spent|floatformat:"-2" }}</td><td>Rs. {{ r.net|floatformat:"-2" }}</td>
+  <td><a class="btn" href="{% url 'vehicle_detail' r.v.pk %}">Details</a></td>
+</tr>{% empty %}<tr><td colspan="8">No vehicles yet. Add one below.</td></tr>{% endfor %}
+</table>
+<form method="post" action="{% url 'transport_generate' %}" style="margin-top:16px" onsubmit="return confirm('Create the transport fee for this month for all students?')">{% csrf_token %}
+  <button class="btn" type="submit">Generate this month's transport fares ({{ month_title }})</button>
+</form></section>
+<section class="panel" style="margin-top:19px"><h2>Add a new vehicle</h2>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn" type="submit">Save</button></form></section>
+{% endblock %}

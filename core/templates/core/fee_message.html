@@ -1,0 +1,92 @@
+{% extends "core/base.html" %}
+{% block title %}Fee Message{% endblock %}
+{% block content %}
+<h1>Fee Message</h1>
+<div id="info" data-name="{{ student.name }}" data-class="{{ student.student_class }}" data-phone="{{ student.phone }}"></div>
+<p class="subtitle">{{ student.name }} ({{ student.roll_no }}) | Class {{ student.student_class }} | Phone: {{ student.phone|default:"not set" }}</p>
+
+<section class="panel">
+  <h2>Choose which fees to include in the message</h2>
+  <table>
+    <tr><th></th><th>Fee</th><th>Total</th><th>Paid</th><th>Balance</th></tr>
+    {% for f in fees %}<tr>
+      <td><input type="checkbox" class="item" style="width:auto" data-title="{{ f.title }}" data-amount="{{ f.amount|floatformat:'-2' }}" data-balance="{{ f.balance|floatformat:'-2' }}" {% if f.balance > 0 %}checked{% endif %}></td>
+      <td>{{ f.title }}</td><td>{{ f.amount|floatformat:"-2" }}</td><td>{{ f.paid|floatformat:"-2" }}</td><td>{{ f.balance|floatformat:"-2" }}</td>
+    </tr>{% empty %}<tr><td colspan="5">No fees for this student yet.</td></tr>{% endfor %}
+  </table>
+  <p style="margin-top:18px"><b>Add another item</b> (test fee, date sheet, transport, etc.):</p>
+  <p>
+    <input id="cname" placeholder="Name, e.g. Test fee" style="padding:9px;border:1px solid #ccd;border-radius:8px">
+    <input id="camount" type="number" min="0" placeholder="Amount" style="padding:9px;width:110px;border:1px solid #ccd;border-radius:8px">
+    <button class="btn" id="cadd" type="button">Add</button>
+    <input id="due" placeholder="Due date (optional)" style="padding:9px;border:1px solid #ccd;border-radius:8px">
+  </p>
+  <p class="muted" id="clist"></p>
+</section>
+
+<section class="panel" style="margin-top:19px">
+  <h2>Message</h2>
+  <textarea id="msg" rows="10" style="width:100%;padding:12px;border:1px solid #ccd;border-radius:10px;font-size:14px"></textarea>
+  <p>
+    <button class="btn" id="copy" type="button">Copy</button>
+    <a class="btn" id="wa" target="_blank" rel="noopener">WhatsApp</a>
+    <span class="muted" id="done"></span>
+  </p>
+  <p class="muted">The message rebuilds when you tick items or change amounts. Edit it afterwards if needed.</p>
+</section>
+
+<script>
+(function(){
+  var info = document.getElementById("info").dataset;
+  var msgBox = document.getElementById("msg");
+  var custom = [];
+  function fmt(n){ return Number.isInteger(n) ? String(n) : n.toFixed(2); }
+  function build(){
+    var lines = [], due = 0;
+    document.querySelectorAll(".item").forEach(function(c){
+      if(!c.checked) return;
+      var a = parseFloat(c.dataset.amount), b = parseFloat(c.dataset.balance);
+      if(b > 0){ lines.push("- " + c.dataset.title + ": Rs. " + fmt(b) + (b < a ? " (balance)" : "")); due += b; }
+      else { lines.push("- " + c.dataset.title + ": Rs. " + fmt(a) + " (paid)"); }
+    });
+    custom.forEach(function(x){ lines.push("- " + x.name + ": Rs. " + fmt(x.amount)); due += x.amount; });
+    if(!lines.length){ msgBox.value = ""; return; }
+    var msg = "Dear Parent,\nFee details for " + info.name + " (" + info["class"] + "):\n" + lines.join("\n");
+    if(due > 0){
+      msg += "\nTotal due: Rs. " + fmt(due);
+      var d = document.getElementById("due").value.trim();
+      if(d) msg += "\nDue date: " + d;
+      msg += "\nKindly pay the fee at your earliest convenience.";
+    }
+    msg += "\nRegards, TALEEMIX School.";
+    msgBox.value = msg;
+  }
+  function showCustom(){
+    document.getElementById("clist").textContent = custom.map(function(x){ return x.name + " (Rs. " + fmt(x.amount) + ")"; }).join(", ");
+  }
+  document.querySelectorAll(".item").forEach(function(c){ c.addEventListener("change", build); });
+  document.getElementById("due").addEventListener("input", build);
+  document.getElementById("cadd").addEventListener("click", function(){
+    var n = document.getElementById("cname").value.trim();
+    var a = parseFloat(document.getElementById("camount").value);
+    if(!n || isNaN(a) || a <= 0) return;
+    custom.push({name: n, amount: a});
+    document.getElementById("cname").value = "";
+    document.getElementById("camount").value = "";
+    showCustom(); build();
+  });
+  document.getElementById("copy").addEventListener("click", function(){
+    var done = document.getElementById("done");
+    function ok(){ done.textContent = "Copied"; }
+    if(navigator.clipboard){ navigator.clipboard.writeText(msgBox.value).then(ok); }
+    else { msgBox.select(); document.execCommand("copy"); ok(); }
+  });
+  document.getElementById("wa").addEventListener("click", function(){
+    var p = (info.phone || "").replace(/\D/g, "");
+    if(p.indexOf("0") === 0) p = "92" + p.slice(1);
+    this.href = "https://wa.me/" + p + "?text=" + encodeURIComponent(msgBox.value);
+  });
+  build();
+})();
+</script>
+{% endblock %}

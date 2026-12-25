@@ -9,3 +9,9 @@ admin.site.register(Attendance)
 
 from .models import Fee
 admin.site.register(Fee)
+
+from .models import TeacherAttendance, Expense
+admin.site.register([TeacherAttendance, Expense])
+
+from .models import Vehicle, TransportStudent, VehicleExpense
+admin.site.register([Vehicle, TransportStudent, VehicleExpense])

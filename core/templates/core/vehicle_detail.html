@@ -1,0 +1,32 @@
+{% extends "core/base.html" %}
+{% block title %}{{ v.name }}{% endblock %}
+{% block content %}
+<style>@media print{.sidebar,.topbar,.noprint,.taleemix-footer-social{display:none!important}.main{margin:0!important;width:100%!important}}</style>
+<h1>{{ v.name }}</h1>
+<p class="subtitle">Number: {{ v.number_plate|default:"-" }} | Driver: {{ v.driver_name|default:"-" }} {{ v.driver_phone }}</p>
+<div class="cards">
+  <div class="card"><div class="num">Rs. {{ expected|floatformat:"-2" }}</div>Monthly fares (estimated)</div>
+  <div class="card"><div class="num red">Rs. {{ month_spent|floatformat:"-2" }}</div>Expenses this month</div>
+  <div class="card"><div class="num">Rs. {{ net|floatformat:"-2" }}</div>Net (estimated)</div>
+</div>
+<p class="noprint"><a class="btn" href="{% url 'transport' %}">Back</a> <button class="btn" type="button" onclick="window.print()">Print</button></p>
+<div class="grid2">
+<section class="panel"><h2>Expenses</h2><table>
+<tr><th>Date</th><th>Type</th><th>Amount</th><th>Note</th><th class="noprint"></th></tr>
+{% for e in expenses %}<tr><td>{{ e.date|date:"d M Y" }}</td><td>{{ e.get_kind_display }}</td><td>Rs. {{ e.amount|floatformat:"-2" }}</td><td>{{ e.note|default:"-" }}</td>
+<td class="noprint"><form method="post" action="{% url 'vehicle_expense_delete' e.pk %}" onsubmit="return confirm('Remove this expense?')">{% csrf_token %}<button class="btn" type="submit">Remove</button></form></td></tr>
+{% empty %}<tr><td colspan="5">No expenses yet.</td></tr>{% endfor %}
+</table>
+<div class="noprint"><h2 style="margin-top:20px">Add expense</h2>
+<form method="post">{% csrf_token %}{{ exp_form.as_p }}<button class="btn" type="submit" name="add_expense" value="1">Save</button></form></div></section>
+
+<section class="panel"><h2>Students on this vehicle</h2><table>
+<tr><th>Student</th><th>Class</th><th>Phone</th><th>Fare</th><th class="noprint"></th></tr>
+{% for t in students %}<tr><td>{{ t.student.name }}</td><td>{{ t.student.student_class }}</td><td>{{ t.student.phone|default:"-" }}</td><td>Rs. {{ t.monthly_fee|floatformat:"-2" }}</td>
+<td class="noprint"><form method="post" action="{% url 'transport_remove' t.pk %}" onsubmit="return confirm('Remove the student from this vehicle?')">{% csrf_token %}<button class="btn" type="submit">Remove</button></form></td></tr>
+{% empty %}<tr><td colspan="5">No students yet.</td></tr>{% endfor %}
+</table>
+<div class="noprint"><h2 style="margin-top:20px">Add student</h2>
+<form method="post">{% csrf_token %}{{ stu_form.as_p }}<button class="btn" type="submit" name="add_student" value="1">Add</button></form></div></section>
+</div>
+{% endblock %}

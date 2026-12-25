@@ -1,8 +1,10 @@
 {% extends "core/base.html" %}
+{% load static %}
 {% block title %}Login{% endblock %}
-{% block content %}
-<div class="box" style="margin: 60px auto;">
-  <h1>Login</h1>
+{% block guest_content %}
+<div class="login-card">
+  <img class="login-banner" src="{% static 'core/banner.png' %}" alt="TALEEMIX Smart School System">
+  <h1 style="font-size:22px">Welcome</h1><p class="subtitle">Smart School Management Portal</p>
   <form method="post">
     {% csrf_token %}
     {{ form.as_p }}
@@ -10,3 +12,4 @@
   </form>
 </div>
 {% endblock %}
+

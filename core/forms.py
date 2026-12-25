@@ -8,6 +8,16 @@ class StudentForm(forms.ModelForm):
         fields = ["name", "roll_no", "student_class", "phone", "address"]
         widgets = {"address": forms.Textarea(attrs={"rows": 3})}
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        from .classes import all_classes
+        current = self.initial.get("student_class") or ""
+        options = all_classes([current])
+        self.fields["student_class"] = forms.ChoiceField(
+            label="Student class",
+            choices=[("", "-- Select class --")] + [(c, c) for c in options],
+        )
+
 
 from .models import Teacher
 

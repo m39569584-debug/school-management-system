@@ -1,0 +1,85 @@
+{% extends "core/base.html" %}
+{% block title %}Notices{% endblock %}
+{% block content %}
+<style>@media print{.sidebar,.topbar,.noprint,.taleemix-footer-social{display:none!important}.main{margin:0!important;width:100%!important}}</style>
+<style>.printonly{display:none}@media print{.printonly{display:block}}</style>
+<h1>Messages to Parents</h1>
+<p class="subtitle">Choose a message, edit it if needed, then press WhatsApp next to each parent.</p>
+<section class="panel noprint">
+  <form method="get" style="margin-bottom:14px">
+    <select name="student_class" onchange="this.form.submit()" style="padding:9px;border-radius:8px">
+      <option value="">-- All classes --</option>
+      {% for c in classes %}<option value="{{ c }}" {% if c == selected_class %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select>
+  </form>
+  <p><b>Message type:</b>
+    <select id="kind" style="padding:9px;border-radius:8px">
+      <option value="holiday">Holiday notice</option>
+      <option value="fee">Fee reminder (only students with dues)</option>
+      <option value="custom">Custom message</option>
+    </select></p>
+  <textarea id="text" rows="5" style="width:100%;padding:12px;border:1px solid #ccd;border-radius:10px;font-size:14px"></textarea>
+  <p class="muted">These placeholders are filled in automatically: {name} student name, {class} class, {balance} outstanding amount. Fill in the [brackets] yourself.</p>
+  <p><button class="btn" id="copy" type="button">Copy</button> <button class="btn" type="button" onclick="window.print()">Print</button> <span class="muted" id="done"></span></p>
+</section>
+<div class="printonly"><h2>TALEEMIX School</h2><p id="printtext" style="font-size:16px;white-space:pre-line"></p></div>
+<section class="panel" style="margin-top:19px">
+<h2>Parents (<span id="count">0</span>)</h2>
+<table>
+<tr><th>Student</th><th>Class</th><th>Phone</th><th>Balance</th><th class="noprint"></th></tr>
+{% for r in rows %}<tr class="row" data-name="{{ r.s.name }}" data-class="{{ r.s.student_class }}" data-phone="{{ r.s.phone }}" data-balance="{{ r.balance|floatformat:'-2' }}">
+  <td>{{ r.s.name }} ({{ r.s.roll_no }})</td><td>{{ r.s.student_class }}</td><td>{{ r.s.phone|default:"-" }}</td><td>Rs. {{ r.balance|floatformat:"-2" }}</td>
+  <td class="noprint"><a class="btn wa" target="_blank" rel="noopener">WhatsApp</a> <button class="btn cp" type="button">Copy</button></td>
+</tr>{% empty %}<tr><td colspan="5">No students.</td></tr>{% endfor %}
+</table></section>
+
+<script>
+(function(){
+  var texts = {
+    holiday: "Dear parent of {name}, please note that the school will remain closed on [date] due to [reason]. Regards, TALEEMIX School.",
+    fee: "Dear parent of {name}, the fee is still pending. Outstanding amount: Rs. {balance}. Kindly pay at your earliest convenience. Regards, TALEEMIX School.",
+    custom: "Dear parent, "
+  };
+  var kind = document.getElementById("kind"), box = document.getElementById("text");
+  function fill(tpl, row){
+    return tpl.replace(/\{name\}/g, row.dataset.name).replace(/\{class\}/g, row.dataset["class"]).replace(/\{balance\}/g, row.dataset.balance);
+  }
+  function refresh(){
+    var shown = 0;
+    document.querySelectorAll(".row").forEach(function(r){
+      var hide = kind.value === "fee" && parseFloat(r.dataset.balance) <= 0;
+      r.style.display = hide ? "none" : "";
+      if(!hide) shown++;
+    });
+    document.getElementById("count").textContent = shown;
+    document.getElementById("printtext").textContent = box.value.replace(/\{name\}/g, "your child").replace(/\{class\}/g, "").replace(/\{balance\}/g, "____");
+  }
+  kind.addEventListener("change", function(){ box.value = texts[kind.value]; refresh(); });
+  box.addEventListener("input", refresh);
+  document.addEventListener("click", function(e){
+    var a = e.target.closest(".wa");
+    if(!a) return;
+    var row = a.closest(".row");
+    var p = (row.dataset.phone || "").replace(/\D/g, "");
+    if(p.indexOf("0") === 0) p = "92" + p.slice(1);
+    a.href = "https://wa.me/" + p + "?text=" + encodeURIComponent(fill(box.value, row));
+  });
+  document.addEventListener("click", function(e){
+    var c = e.target.closest(".cp");
+    if(!c) return;
+    var text = fill(box.value, c.closest(".row"));
+    function ok(){ c.textContent = "Copied"; setTimeout(function(){ c.textContent = "Copy"; }, 1500); }
+    if(navigator.clipboard){ navigator.clipboard.writeText(text).then(ok); }
+    else { var t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); ok(); }
+  });
+  document.getElementById("copy").addEventListener("click", function(){
+    var done = document.getElementById("done");
+    function ok(){ done.textContent = "Copied"; }
+    if(navigator.clipboard){ navigator.clipboard.writeText(box.value).then(ok); }
+    else { box.select(); document.execCommand("copy"); ok(); }
+  });
+  box.value = texts.holiday;
+  refresh();
+})();
+</script>
+{% endblock %}
